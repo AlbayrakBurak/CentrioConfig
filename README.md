@@ -1,6 +1,6 @@
 # CentrioConfig - Dynamic Configuration System
 
-.NET 8 ile geliştirilmiş dinamik konfigürasyon kütüphanesi. Uygulama restart gerektirmeden konfigürasyon değerlerini güncelleyebilir ve yönetebilir.
+.NET 8 ile geliştirdiğim dinamik konfigürasyon case study projesi. MongoDB tabanlı kayıtları tipli bir okuma kütüphanesi, REST API ve React yönetim arayüzüyle birleştirir. Uygulama yeniden başlatılmadan periyodik olarak yenilenen konfigürasyon değerlerini okumayı gösterir.
 
 ## Özellikler
 
@@ -9,7 +9,7 @@
 - ✅ **Periyodik Yenileme**: Parametrik olarak tanımlanan süre periyodunda otomatik kontrol
 - ✅ **Last-Good Cache**: Storage erişemezse son başarılı kayıtlar ile çalışmaya devam eder
 - ✅ **Thread-Safe**: `ImmutableDictionary` ve atomic swap ile concurrency-safe
-- ✅ **Multi-Tenancy**: Her servis yalnızca kendi konfigürasyonlarına erişebilir
+- ✅ **Uygulama Bazlı Kapsam**: Kayıtlar `applicationName` ile filtrelenir
 - ✅ **Admin UI**: Web arayüzü ile konfigürasyon yönetimi
 - ✅ **REST API**: Swagger dokümantasyonlu API
 
@@ -148,6 +148,14 @@ Konfigürasyon kaydını güncelle.
 ### PATCH `/{applicationName}/configs/{id}/activate?isActive={true|false}`
 Konfigürasyon kaydını aktif/pasif yap.
 
+## Kaynak Kodda Başlangıç Noktaları
+
+- [ConfigurationReader](src/Configuration.Library/ConfigurationReader.cs): tipli okuma, önbellek ve yenileme döngüsü.
+- [Admin API](src/Admin.Api/Program.cs): listeleme, ekleme, güncelleme ve aktif/pasif işlemleri.
+- [Kütüphane testleri](tests/Configuration.Library.Tests): okuma ve tip dönüşümü örnekleri.
+
+İlk önbellek yüklemesi arka planda çalışır; oluşturucudan hemen sonra yapılan okumada değer henüz bulunmayabilir. `TryGetValue` ile bu durumu ele almak gerekir.
+
 ## Testler
 
 ```bash
@@ -167,8 +175,8 @@ dotnet test tests/Configuration.Library.Tests
 
 ## Güvenlik
 
-- Her servis yalnızca kendi `applicationName`'ine ait kayıtlara erişebilir
-- Repository seviyesinde ve API seviyesinde `applicationName` kontrolü yapılır
+- Repository ve API sorguları `applicationName` ile kapsamlandırılır.
+- Bu filtreleme kimlik doğrulama veya yetkilendirme yerine geçmez. Mevcut Admin API örneğinde authentication/authorization katmanı yoktur; internete açık üretim kullanımı için ayrıca eklenmelidir.
 
 ## Performans
 
@@ -203,6 +211,5 @@ while (await timer.WaitForNextTickAsync(cancellationToken))
 }
 ```
 
-## Lisans
 
 
